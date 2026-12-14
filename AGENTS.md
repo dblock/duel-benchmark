@@ -32,6 +32,10 @@ README has the installation and the first steps. Options and behavior are one pa
 
 Keep Test, Lint, Package and Danger as separate workflows, with actions pinned to commit SHAs and a `concurrency` group on each. Keep the matrix at the Ruby floor and the newest release. A spec that expects a Duel regression must burn CPU, as `sleep` adds none, and give `duel` a `--time-limit`, as re-measuring takes minutes.
 
+## Logo
+
+`assets/generate_logo.rb` is the source of `assets/logo.svg`. Change the script and regenerate, never edit the SVG by hand.
+
 ## Validation
 
 Run `bundle exec rake spec`, `bundle exec rubocop` and `bundle exec rake build` before every push. Danger runs only in pull request CI. Branch, stacked pull request, rebase-only merge, changelog and attribution rules are in CONTRIBUTING. Release safety is in RELEASING. The `master` ruleset has no pull request requirement.
