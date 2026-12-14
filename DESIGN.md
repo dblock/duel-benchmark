@@ -16,7 +16,7 @@ Duel.configure { |c| c.use :ips, scripts: 'bench/**/*.rb' }
 - It defines `Benchmark.ips` in each worker, and marks `benchmark/ips` as loaded so a script's own `require` does not replace it with the gem.
 - Each `x.report(name) { }` becomes `duel(name) { }`. A block that takes `times` becomes Duel's iteration-count form.
 - `x.config`, `warmup`, `time`, `iterations`, `quiet`, `suite`, `compare!` and similar calls do nothing, as Duel measures and reports by itself.
-- Instance variables a script sets above its `Benchmark.ips` call are copied into each benchmark's context, because Duel runs a block on a context object and not on `main`.
+- Instance variables a script sets above its `Benchmark.ips` call are copied into each benchmark's context, because Duel runs a block on a context object and not on `main`. They are captured once per job, when the block ends, which is when benchmark-ips starts running the reports, and every report shares one hook. Capturing for each report made registration cost grow with the reports times the variables.
 
 ## Non-Goals
 

@@ -50,21 +50,53 @@ RSpec.describe Duel::Ips::Shim do
       expect { job.report { 1 } }.to raise_error(ArgumentError, /give a label/)
     end
 
-    it "gives the benchmark a setup hook with the script's instance variables as they were" do
+    it "gives the benchmark a setup hook with the script's instance variables" do
       dsl.instance_variable_set(:@input, 'a,b')
       job.report('parse') { 1 }
+      job.capture_instance_variables
       context = Object.new
-      dsl.benchmarks.first[:options].fetch(:setup).then { |hook| context.instance_exec(&hook) }
+      context.instance_exec(&dsl.benchmarks.first[:options].fetch(:setup))
       expect(context.instance_variable_get(:@input)).to eq('a,b')
     end
 
-    it 'takes the instance variables when it is called, not when the hook runs' do
-      dsl.instance_variable_set(:@input, 'first')
-      job.report('parse') { 1 }
-      dsl.instance_variable_set(:@input, 'second')
+    it 'shares one hook, and so one copy of the instance variables, between the reports' do
+      job.report('one') { 1 }
+      job.report('two') { 1 }
+      hooks = dsl.benchmarks.map { |b| b[:options].fetch(:setup) }
+      expect(hooks.first).to equal(hooks.last)
+    end
+  end
+
+  describe '.ips' do
+    def hooked(dsl, index = 0)
       context = Object.new
-      context.instance_exec(&dsl.benchmarks.first[:options].fetch(:setup))
-      expect(context.instance_variable_get(:@input)).to eq('first')
+      context.instance_exec(&dsl.benchmarks.fetch(index)[:options].fetch(:setup))
+      context
+    end
+
+    it 'yields a job and returns it' do
+      yielded = nil
+      job = described_class.ips(dsl) { |x| yielded = x }
+      expect([yielded, job.class]).to eq([job, described_class::Job])
+    end
+
+    it 'works without a block' do
+      expect(described_class.ips(dsl)).to be_a(described_class::Job)
+    end
+
+    it 'gives the reports the instance variables as they are when the block ends, as benchmark-ips runs them' do
+      dsl.instance_variable_set(:@input, 'before')
+      described_class.ips(dsl) do |x|
+        x.report('parse') { 1 }
+        dsl.instance_variable_set(:@input, 'after')
+      end
+      expect(hooked(dsl).instance_variable_get(:@input)).to eq('after')
+    end
+
+    it 'leaves out instance variables that are set after the block' do
+      described_class.ips(dsl) { |x| x.report('parse') { 1 } }
+      dsl.instance_variable_set(:@late, 'late')
+      expect(hooked(dsl).instance_variable_defined?(:@late)).to be(false)
     end
   end
 

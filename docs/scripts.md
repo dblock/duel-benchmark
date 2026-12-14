@@ -16,7 +16,7 @@ A script's `require 'benchmark/ips'` does nothing under Duel, whether the gem is
 
 ## Setup Above the Report
 
-Code above `Benchmark.ips`, such as constants, helper methods and `require` calls, runs in every worker. So do instance variables, which are copied into each benchmark as they were when the report was defined.
+Code above `Benchmark.ips`, such as constants, helper methods and `require` calls, runs in every worker. So do instance variables, which are copied into each benchmark as they are when the `Benchmark.ips` block ends, as benchmark-ips runs the reports then.
 
 ```ruby
 @input = File.read('test/fixtures/large.json')
