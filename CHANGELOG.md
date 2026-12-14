@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (Next)
+## 0.1.0 (2026/12/14)
 
 - [#2](https://github.com/dblock/duel-benchmark/pull/2): Run existing benchmark-ips scripts as Duel benchmarks with `c.use :benchmark, scripts:` - [@dblock](https://github.com/dblock).
 - [#4](https://github.com/dblock/duel-benchmark/pull/4): Add benchmarks of the shim and of a real `duel`, run with `rake bench` - [@dblock](https://github.com/dblock).
@@ -17,4 +17,3 @@
 - [#17](https://github.com/dblock/duel-benchmark/pull/17): Run the plugin's own benchmark-ips and benchmark-memory scripts under Duel, in a Perf workflow - [@dblock](https://github.com/dblock).
 - [#19](https://github.com/dblock/duel-benchmark/pull/19): Run the reports of `Benchmark.bm`, `bmbm` and `benchmark` of the standard library as Duel benchmarks - [@dblock](https://github.com/dblock).
 - [#20](https://github.com/dblock/duel-benchmark/pull/20): Let the Danger Comment workflow comment on pull requests of a stack, whose base is not `master` - [@dblock](https://github.com/dblock).
-- Your contribution here.
