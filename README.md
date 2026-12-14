@@ -1,32 +1,22 @@
-# Duel-Benchmark-Ips
+# duel-benchmark-ips
 
-[![Test](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark-ips/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark-ips?branch=master)
+[![Test](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark-ips/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark-ips?branch=master) [![Gem Version](https://badge.fury.io/rb/duel-benchmark-ips.svg)](https://rubygems.org/gems/duel-benchmark-ips)
 
-A [Duel](https://github.com/sferik/duel-ruby) plugin that runs existing [benchmark-ips](https://github.com/evanphx/benchmark-ips) scripts as Duel benchmarks, so a project that has them can guard against slowdowns without rewriting them.
+Already have [benchmark-ips](https://github.com/evanphx/benchmark-ips) scripts? This [Duel](https://github.com/sferik/duel-ruby) plugin runs them, unchanged, as Duel benchmarks, so a pull request that makes your code slower fails CI. You keep your scripts and add one line to your Duel configuration.
+
+benchmark-ips tells you how fast code is. Duel tells you whether a change made it slower, by running the old and the new code side by side and comparing them with a confidence interval. The plugin connects the two.
 
 ## Installation
 
-Add the plugin to the `development` group of your `Gemfile`, next to `duel`.
+You need Ruby 3.3 or later and Duel 0.3.2 or later, in a project with a Git history.
 
-```ruby
-group :development do
-  gem 'duel'
-  gem 'duel-benchmark-ips'
-end
+```sh
+bundle add duel duel-benchmark-ips --group development
 ```
 
 ## Usage
 
-Enable the plugin in `.duel.rb` and give it a glob of your benchmark-ips scripts. The scripts stay as they are.
-
-```ruby
-# .duel.rb
-Duel.configure do |c|
-  c.use :ips, scripts: 'bench/**/*.rb'
-end
-```
-
-A script like the following runs under `duel` with no change.
+Start with a project that has a benchmark-ips script, such as `bench/parse.rb`.
 
 ```ruby
 # bench/parse.rb
@@ -39,26 +29,23 @@ Benchmark.ips do |x|
 end
 ```
 
-Each `x.report` becomes a Duel benchmark named by its label, so give every report in the project its own label.
+1. Set Duel up with `bundle exec duel init`. It writes `.duel.rb`, an example benchmark in `duel/`, and a GitHub Actions workflow. Delete the example in `duel/`.
+2. Add the plugin to `.duel.rb`, with the glob of your scripts, as below.
+3. Run `bundle exec duel --force`. It compares your code with itself.
 
-```sh
-bundle exec duel
+```ruby
+# .duel.rb
+Duel.configure do |c|
+  c.use :ips, scripts: 'bench/**/*.rb'
+end
 ```
 
-Duel compares the benchmarks in your working tree with a baseline and fails if any got slower. See [Duel's documentation](https://github.com/sferik/duel-ruby) for baselines, limits and CI.
+You should see one line for each `x.report`, such as `parse: small`, marked `same`, and a summary like `2 benchmarks in 3s: 0 regressed, 0 faster, 0 errors`. From now on, `bundle exec duel` compares your branch with the commit where it left your main branch, and fails if a benchmark got slower.
 
-## Configuration
+## Documentation
 
-`scripts` takes a glob, or a list of them, from the project's root. The files they match are added to Duel's own benchmarks, so keep them out of `duel/**/*_duel.rb` to load each once.
-
-## How Scripts Run
-
-- `x.report` and `x.item` define benchmarks. A block that takes `times` runs once per sample with the number of iterations, as in benchmark-ips.
-- `x.config`, `warmup`, `time`, `iterations`, `quiet`, `suite`, `compare!`, `hold!`, `json!`, `save!` and `stats` do nothing, as Duel measures and reports by itself.
-- Setup above the `Benchmark.ips` call runs in every Duel worker. Instance variables set there are copied into each benchmark, as they are on `main`.
-- A report needs a block. Duel can't run a string of code.
-- Duel needs identical iterations, so seed randomness and warm caches in the script, or the benchmark fails as unstable.
-- A script's `require 'benchmark/ips'` does nothing under Duel, with or without the gem installed.
+- [Configuration](docs/configuration.md) covers the `scripts` option and where scripts live.
+- [How Scripts Run](docs/scripts.md) covers which benchmark-ips calls do what, and what to change in a script that Duel can't run as it is.
 
 ## Contributing
 

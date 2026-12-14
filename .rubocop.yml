@@ -36,6 +36,11 @@ Prose/MaxLength:
 Markdown/HeadingCapitalization:
   Enabled: true
   Style: title_case
+  # The README title is the gem's name, which is lowercase and hyphenated.
+  IgnoredWords:
+    - duel
+    - benchmark
+    - ips
 
 Style/Documentation:
   Enabled: false

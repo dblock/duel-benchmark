@@ -6,6 +6,10 @@ Read [CONTRIBUTING](CONTRIBUTING.md) and [DESIGN](DESIGN.md) before changing any
 
 A Duel plugin that runs existing benchmark-ips scripts as Duel benchmarks. It is a runtime shim, not a converter. Non-goals are in DESIGN.
 
+## Documentation
+
+README has the installation and the first steps. Options and behavior are one page per topic in `docs/`, linked from README. DESIGN keeps the design and rationale, and links to them.
+
 ## Layout
 
 - `lib/duel/ips.rb` is the entry point that `c.use :ips` requires. It registers the plugin and adds the scripts to Duel's benchmarks.
