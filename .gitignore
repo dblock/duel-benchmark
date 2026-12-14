@@ -1,0 +1,9 @@
+/.bundle/
+Gemfile.lock
+pkg/
+*.gem
+coverage/
+vendor/
+.rspec_status
+.ruby-lsp/
+.DS_Store

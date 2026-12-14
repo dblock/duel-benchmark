@@ -1,0 +1,25 @@
+# Design
+
+## Purpose
+
+Duel compares two versions of a project's code with benchmarks written in its own DSL. Many projects already have benchmark-ips scripts. This plugin runs those scripts as Duel benchmarks, unchanged, so adopting Duel does not start with a rewrite.
+
+## Planned Behavior
+
+The plugin is enabled in `.duel.rb` and given a glob of the existing scripts.
+
+```ruby
+Duel.configure { |c| c.use :ips, scripts: 'bench/**/*.rb' }
+```
+
+- The plugin adds the scripts to Duel's benchmark files, which every Duel worker loads.
+- It defines `Benchmark.ips` in each worker, and marks `benchmark/ips` as loaded so a script's own `require` does not replace it with the gem.
+- Each `x.report(name) { }` becomes `duel(name) { }`. A block that takes `times` becomes Duel's iteration-count form.
+- `x.config`, `warmup`, `time`, `iterations`, `quiet`, `suite`, `compare!` and similar calls do nothing, as Duel measures and reports by itself.
+- Instance variables a script sets above its `Benchmark.ips` call are copied into each benchmark's context, because Duel runs a block on a context object and not on `main`.
+
+## Non-Goals
+
+- Rewriting scripts into `duel/*_duel.rb` files. A converter may follow.
+- Turning `compare!` into a ranking of alternatives. Duel's `duel-rank` plugin does that.
+- Making non-deterministic scripts deterministic. Duel requires identical iterations.
