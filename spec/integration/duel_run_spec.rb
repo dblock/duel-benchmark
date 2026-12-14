@@ -47,13 +47,15 @@ RSpec.describe 'duel with benchmark-ips scripts' do
       File.write(File.join(dir, 'lib', 'fixture.rb'), <<~RUBY)
         module Fixture
           def self.parse(text)
-            sleep 0.001
+            2_000.times { |i| i * i }
             text.split(',').map(&:to_i)
           end
         end
       RUBY
       git(dir, 'commit', '-qam', 'slower')
-      out, = duel(dir, '--filter', '^parse: small', '--time-limit', '15')
+      # A time limit ends Duel's re-measuring of a slowdown, which takes minutes otherwise.
+      out, _err, status = duel(dir, '--filter', '^parse: small', '--time-limit', '10')
+      expect(status).not_to be_success
       expect(out).to include('REGRESSION parse: small')
     end
   end

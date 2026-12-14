@@ -17,6 +17,12 @@ bundle exec rake build
 
 Specs live in `spec/`, mirroring `lib/`. Integration specs run a real `duel` process against a small fixture project, so they exercise the plugin as a user does. Fixtures use `example.com` addresses, never real people's.
 
+Duel judges CPU time, so a fixture that should regress does real CPU work, as `sleep` adds none. Duel re-measures a slowdown from scratch several times before it fails, which takes minutes, so the spec that expects a regression gives `duel` a short `--time-limit`.
+
+## Continuous Integration
+
+Test, Lint, Package and Danger are separate workflows, each with a `concurrency` group that cancels superseded pull request runs and never cancels `master`. Test runs on the oldest and newest supported Rubies, and sends coverage to Coveralls from the newest. Benchmarks run on demand only. Setup, with the Bundler cache, is most of a job's time, and a stacked pull request cannot read its base branch's cache, so judge a change by a second run.
+
 ## Benchmarks
 
 Benchmarks live in `benchmarks/` and use [benchmark-ips](https://github.com/evanphx/benchmark-ips).
