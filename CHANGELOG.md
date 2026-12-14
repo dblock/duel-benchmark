@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (Next)
+
+- Your contribution here.
+
 ## 0.1.0 (2026/12/14)
 
 - [#2](https://github.com/dblock/duel-benchmark/pull/2): Run existing benchmark-ips scripts as Duel benchmarks with `c.use :benchmark, scripts:` - [@dblock](https://github.com/dblock).
