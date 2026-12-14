@@ -1,0 +1,22 @@
+name: Perf
+
+# Duel compares a pull request with the branch it targets, runs the scripts in bench/ for both, and fails if
+# a benchmark got slower. The plugin runs on its own scripts. Its report is in the job summary, and the Perf Comment workflow comments with it when a benchmark
+# fails.
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  duel:
+    uses: sferik/duel-ruby/.github/workflows/duel.yml@8f022d4d29ecd8e164edb9ab737a885b7ece2d4c # v0.3.2
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      ruby-version: '4.0'
