@@ -12,4 +12,5 @@
 - [#10](https://github.com/dblock/duel-benchmark/pull/10): Capture a script's instance variables once per `Benchmark.ips` block, as benchmark-ips sees them when it runs, which makes registering reports up to 11 times faster - [@dblock](https://github.com/dblock).
 - [#12](https://github.com/dblock/duel-benchmark/pull/12): Ignore `Benchmark.memory` and `require 'benchmark/memory'`, so a script that also runs its reports through benchmark-memory no longer repeats its output in every worker - [@dblock](https://github.com/dblock).
 - [#13](https://github.com/dblock/duel-benchmark/pull/13): Rename the gem to `duel-benchmark`, the plugin to `:benchmark` and the module to `Duel::Benchmark`, as it will run more of the benchmark gems than benchmark-ips - [@dblock](https://github.com/dblock).
+- [#15](https://github.com/dblock/duel-benchmark/pull/15): Run `Benchmark.memory` reports of benchmark-memory as Duel benchmarks, once with the same reports of `Benchmark.ips`, and check that the gem depends on Duel alone - [@dblock](https://github.com/dblock).
 - Your contribution here.

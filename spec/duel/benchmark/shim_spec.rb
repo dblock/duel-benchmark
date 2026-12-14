@@ -67,29 +67,54 @@ RSpec.describe Duel::Benchmark::Shim do
     end
   end
 
-  describe 'Benchmark.memory' do
-    let(:job) { described_class::MemoryJob.new }
+  describe 'Labels' do
+    let(:labels) { described_class::Labels.new }
 
-    it 'ignores a report and an item, which Duel measures as part of the benchmarks of the script' do
-      expect([job.report('parse') { 1 }, job.item('parse') { 1 }]).to eq([nil, nil])
+    it 'lets the first kind of job claim a label, however often' do
+      expect([labels.claim?('parse', :ips), labels.claim?('parse', :ips)]).to eq([true, true])
     end
 
-    it 'ignores the calls that Duel does by itself' do
-      expect(described_class::IGNORED.map { |name| job.public_send(name, 1, key: 2) }.uniq).to eq([nil])
+    it 'leaves a label that another kind of job has claimed to it' do
+      labels.claim?('parse', :ips)
+      expect(labels.claim?('parse', :memory)).to be(false)
     end
 
-    it 'yields a job and returns it' do
-      yielded = nil
-      job = described_class.memory { |x| yielded = x }
-      expect([yielded, job.class]).to eq([job, described_class::MemoryJob])
-    end
-
-    it 'works without a block' do
-      expect(described_class.memory).to be_a(described_class::MemoryJob)
+    it 'keeps labels apart' do
+      labels.claim?('parse', :ips)
+      expect(labels.claim?('render', :memory)).to be(true)
     end
   end
 
-  describe '.ips' do
+  describe 'a job of another kind' do
+    let(:labels) { described_class::Labels.new }
+    let(:ips) { described_class::Job.new(dsl, kind: :ips, labels: labels) }
+    let(:memory) { described_class::Job.new(dsl, kind: :memory, labels: labels) }
+
+    it 'defines a benchmark for a report that nothing has defined' do
+      memory.report('parse') { 1 }
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(['parse'])
+    end
+
+    it 'defines nothing for a report that another kind has defined, whichever comes first' do
+      ips.report('parse') { 1 }
+      memory.report('parse') { 1 }
+      memory.report('render') { 1 }
+      ips.report('render') { 1 }
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(%w[parse render])
+    end
+
+    it 'leaves a label that one kind defines twice to Duel, which refuses it' do
+      memory.report('parse') { 1 }
+      memory.report('parse') { 1 }
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(%w[parse parse])
+    end
+
+    it 'refuses an empty label, which benchmark-memory defaults to' do
+      expect { memory.report('') { 1 } }.to raise_error(ArgumentError, 'report: give a label')
+    end
+  end
+
+  describe '.run' do
     def hooked(dsl, index = 0)
       context = Object.new
       context.instance_exec(&dsl.benchmarks.fetch(index)[:options].fetch(:setup))
@@ -98,17 +123,17 @@ RSpec.describe Duel::Benchmark::Shim do
 
     it 'yields a job and returns it' do
       yielded = nil
-      job = described_class.ips(dsl) { |x| yielded = x }
+      job = described_class.run(dsl) { |x| yielded = x }
       expect([yielded, job.class]).to eq([job, described_class::Job])
     end
 
     it 'works without a block' do
-      expect(described_class.ips(dsl)).to be_a(described_class::Job)
+      expect(described_class.run(dsl)).to be_a(described_class::Job)
     end
 
     it 'gives the reports the instance variables as they are when the block ends, as benchmark-ips runs them' do
       dsl.instance_variable_set(:@input, 'before')
-      described_class.ips(dsl) do |x|
+      described_class.run(dsl) do |x|
         x.report('parse') { 1 }
         dsl.instance_variable_set(:@input, 'after')
       end
@@ -116,7 +141,7 @@ RSpec.describe Duel::Benchmark::Shim do
     end
 
     it 'leaves out instance variables that are set after the block' do
-      described_class.ips(dsl) { |x| x.report('parse') { 1 } }
+      described_class.run(dsl) { |x| x.report('parse') { 1 } }
       dsl.instance_variable_set(:@late, 'late')
       expect(hooked(dsl).instance_variable_defined?(:@late)).to be(false)
     end
@@ -167,11 +192,15 @@ RSpec.describe Duel::Benchmark::Shim do
       expect(described_class::FEATURES.map { |feature| $LOADED_FEATURES.count(feature) }).to eq([1, 1])
     end
 
-    it 'defines Benchmark.memory, which yields a job that defines no benchmark' do
+    it 'defines Benchmark.memory, which defines a benchmark for a report that Benchmark.ips has not' do
       described_class.install(dsl: dsl)
-      yielded = nil
-      Benchmark.memory(quiet: true) { |x| yielded = x.tap { |job| job.report('parse') { 1 } } }
-      expect([yielded.class, dsl.benchmarks]).to eq([described_class::MemoryJob, []])
+      Benchmark.ips { |x| x.report('parse') { 1 } }
+      Benchmark.memory(quiet: true) do |x|
+        x.report('parse') { 1 }
+        x.report('memory only') { 1 }
+        x.compare!
+      end
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(['parse', 'memory only'])
     end
 
     it 'defaults to the dsl of the top level' do
@@ -215,15 +244,15 @@ RSpec.describe Duel::Benchmark::Shim do
       expect(out).to eq("1\n")
     end
 
-    it "keeps a script's own require from loading another benchmark/memory, and runs Benchmark.memory" do
+    it "keeps a script's own require from loading another benchmark/memory, and defines its reports" do
       out, err, status = ruby(<<~RUBY)
         require 'duel/benchmark/shim'
-        Duel::Benchmark::Shim.install
+        class Recorder; def duel(name, **, &) = puts("duel \#{name}"); end
+        Duel::Benchmark::Shim.install(dsl: Recorder.new)
         puts require('benchmark/memory')
         Benchmark.memory { |x| x.report('one') { 1 }; x.compare! }
-        puts 'done'
       RUBY
-      expect([out, status.success?, err]).to eq(["false\ndone\n", true, ''])
+      expect([out, status.success?, err]).to eq(["false\nduel one\n", true, ''])
     end
   end
 end
