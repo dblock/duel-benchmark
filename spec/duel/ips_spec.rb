@@ -6,4 +6,29 @@ RSpec.describe Duel::Ips do
   it 'has a version' do
     expect(Duel::Ips::VERSION).to match(/\A\d+\.\d+\.\d+\z/)
   end
+
+  it 'registers the plugin with Duel' do
+    expect(Duel.plugins.fetch(:ips)).to equal(described_class)
+  end
+
+  describe '.configure' do
+    let(:config) { Struct.new(:benchmarks).new('duel/**/*_duel.rb') }
+
+    before { allow(Duel::Ips::Shim).to receive(:install) }
+
+    it 'adds a glob to the benchmark files, and installs the shim' do
+      described_class.configure(config, scripts: 'bench/**/*.rb')
+      expect(config.benchmarks).to eq(['duel/**/*_duel.rb', 'bench/**/*.rb'])
+      expect(Duel::Ips::Shim).to have_received(:install)
+    end
+
+    it 'adds a list of globs' do
+      described_class.configure(config, scripts: ['bench/*.rb', 'perf/*.rb'])
+      expect(config.benchmarks).to eq(['duel/**/*_duel.rb', 'bench/*.rb', 'perf/*.rb'])
+    end
+
+    it 'returns the scripts' do
+      expect(described_class.configure(config, scripts: 'bench/*.rb')).to eq('bench/*.rb')
+    end
+  end
 end

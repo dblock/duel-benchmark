@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+require 'fileutils'
+require 'open3'
+require 'tmpdir'
+
+# Runs a real duel, which measures a project's two commits in worker processes.
+RSpec.describe 'duel with benchmark-ips scripts' do
+  let(:root) { File.expand_path('../..', __dir__) }
+  let(:fixture) { File.join(root, 'spec', 'fixtures', 'project') }
+  let(:env) { { 'BUNDLE_GEMFILE' => File.join(root, 'Gemfile') } }
+
+  def git(dir, *args)
+    out, status = Open3.capture2e('git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com', *args, chdir: dir)
+    raise "git #{args.join(' ')}: #{out}" unless status.success?
+  end
+
+  def duel(dir, *args)
+    Open3.capture3(env, 'bundle', 'exec', 'duel', '--base', 'base', '--processes', '5', '--limit', '1.5', *args, chdir: dir)
+  end
+
+  def project(dir)
+    FileUtils.cp_r(Dir.children(fixture).map { |name| File.join(fixture, name) }, dir)
+    FileUtils.mv(File.join(dir, 'duel.rb'), File.join(dir, '.duel.rb'))
+    git(dir, 'init', '-q', '-b', 'master')
+    git(dir, 'add', '-A')
+    git(dir, 'commit', '-qm', 'base')
+    git(dir, 'branch', 'base')
+    File.write(File.join(dir, 'lib', 'fixture.rb'), "# changed\n", mode: 'a')
+    git(dir, 'commit', '-qam', 'change')
+  end
+
+  it 'runs each report of an unchanged script as a benchmark, with benchmark-ips installed' do
+    Dir.mktmpdir do |dir|
+      project(dir)
+      out, err, status = duel(dir)
+      expect(status).to be_success, "#{out}\n#{err}"
+      expect(out).to include('with plugins ips', 'parse: small', 'parse: large', 'parse: times', 'parse: instance variable')
+      expect(out).to include('4 benchmarks', '0 regressed', '0 errors')
+    end
+  end
+
+  it 'fails a report that got slower' do
+    Dir.mktmpdir do |dir|
+      project(dir)
+      File.write(File.join(dir, 'lib', 'fixture.rb'), <<~RUBY)
+        module Fixture
+          def self.parse(text)
+            sleep 0.001
+            text.split(',').map(&:to_i)
+          end
+        end
+      RUBY
+      git(dir, 'commit', '-qam', 'slower')
+      out, = duel(dir, '--filter', '^parse: small', '--time-limit', '15')
+      expect(out).to include('REGRESSION parse: small')
+    end
+  end
+end

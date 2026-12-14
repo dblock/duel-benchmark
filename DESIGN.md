@@ -4,9 +4,9 @@
 
 Duel compares two versions of a project's code with benchmarks written in its own DSL. Many projects already have benchmark-ips scripts. This plugin runs those scripts as Duel benchmarks, unchanged, so adopting Duel does not start with a rewrite.
 
-## Planned Behavior
+## Behavior
 
-The plugin is enabled in `.duel.rb` and given a glob of the existing scripts.
+See the README for usage. The plugin is enabled in `.duel.rb` and given a glob of the existing scripts.
 
 ```ruby
 Duel.configure { |c| c.use :ips, scripts: 'bench/**/*.rb' }
