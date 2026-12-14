@@ -45,7 +45,7 @@ bundle exec rake bench:quick
 - Merge with debase merges only. Squash and merge commits are turned off in the repository settings.
 - Update the documentation that your change affects, and add a changelog entry in the format of the existing entries, with a link to the pull request and your GitHub login.
 - Run the specs and RuboCop before every push. The Danger check runs only in pull request CI.
-- Do not publish, tag or release without authorization. See [RELEASING](RELEASING.md).
+- Do not publish, tag or release without authorization. Releases run through a workflow, as [RELEASING](RELEASING.md) describes, and contributors do not run them.
 - Add AI assistance as a `Co-Authored-By` trailer in commits, and say in a pull request description when an AI wrote it.
 
 The repository's `master` ruleset blocks force pushes and deletion. It has no pull request requirement, so any writer can push to `master` directly, which release automation will need. Ordinary development still goes through pull requests.
