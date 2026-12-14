@@ -17,6 +17,20 @@ bundle exec rake build
 
 Specs live in `spec/`, mirroring `lib/`. Integration specs run a real `duel` process against a small fixture project, so they exercise the plugin as a user does. Fixtures use `example.com` addresses, never real people's.
 
+## Benchmarks
+
+Benchmarks live in `benchmarks/` and use [benchmark-ips](https://github.com/evanphx/benchmark-ips).
+
+```sh
+bundle exec rake bench
+bundle exec rake bench:quick
+```
+
+- `benchmarks/shim.rb` times registering 100, 1,000 and 5,000 reports, with and without instance variables, and loading a whole script. Its inputs are generated from a seeded generator, and it checks the registered benchmarks before timing.
+- `benchmarks/end_to_end.rb` times a real `duel` over the same benchmarks as ips scripts and as native Duel files.
+- `rake bench:quick` uses fewer sizes and less time. The Benchmarks workflow runs it on demand only, with `workflow_dispatch`, and posts the table to the job summary. It asserts nothing, as runners vary.
+- Report measured before and after numbers, with the Ruby version and CPU, in a pull request that changes performance.
+
 ## Pull Requests
 
 - Start work on a topic branch named `<username>/<topic>`, such as `dblock/implementation`.
