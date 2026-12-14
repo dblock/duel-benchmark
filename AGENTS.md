@@ -24,6 +24,10 @@ A Duel plugin that runs existing benchmark-ips scripts as Duel benchmarks. It is
 
 `benchmarks/` holds the benchmark-ips benchmarks, run with `bundle exec rake bench`. Keep them working when you change the shim, and report measured before and after numbers for a performance change. A benchmark process must not install the shim globally, as its own Benchmark.ips would stop working, so `benchmarks/support.rb` swaps it in around the measured block.
 
+## Continuous Integration
+
+Keep Test, Lint, Package and Danger as separate workflows, with actions pinned to commit SHAs and a `concurrency` group on each. Keep the matrix at the Ruby floor and the newest release. A spec that expects a Duel regression must burn CPU, as `sleep` adds none, and give `duel` a `--time-limit`, as re-measuring takes minutes.
+
 ## Validation
 
 Run `bundle exec rake spec`, `bundle exec rubocop` and `bundle exec rake build` before every push. Danger runs only in pull request CI. Branch, stacked pull request, rebase-only merge, changelog and attribution rules are in CONTRIBUTING. Release safety is in RELEASING. The `master` ruleset has no pull request requirement.
