@@ -6,7 +6,7 @@ Duel compares two versions of a project's code with benchmarks written in its ow
 
 ## Behavior
 
-See the README for usage. The plugin is enabled in `.duel.rb` and given a glob of the existing scripts.
+See the [README](README.md) and [docs](docs/) for usage, options and limits. The plugin is enabled in `.duel.rb` and given a glob of the existing scripts.
 
 ```ruby
 Duel.configure { |c| c.use :ips, scripts: 'bench/**/*.rb' }
