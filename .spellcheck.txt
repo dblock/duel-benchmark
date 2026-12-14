@@ -30,3 +30,6 @@ rb
 YAML
 malloc
 perf
+bm
+bmbm
+stdlib

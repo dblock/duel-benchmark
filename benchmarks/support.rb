@@ -55,14 +55,11 @@ module Benchmarks
     raise "expected #{count} distinct benchmarks, got #{recorder.names.size} (#{recorder.names.uniq.size} distinct)"
   end
 
-  # Benchmark.ips of the gem, which measures this very run.
-  REAL_IPS = Benchmark.singleton_class.instance_method(:ips)
-
   # Runs the block with Benchmark.ips of the shim in place of the gem's, and puts the gem's back after.
   def self.with_shim(recorder)
-    Duel::Benchmark::Shim.install(dsl: recorder)
+    entry_points = Duel::Benchmark::Shim.install(dsl: recorder)
     yield
   ensure
-    Benchmark.singleton_class.define_method(:ips, REAL_IPS)
+    entry_points&.instance_methods(false)&.each { |name| entry_points.send(:remove_method, name) }
   end
 end

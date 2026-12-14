@@ -37,7 +37,7 @@ RSpec.describe 'duel with benchmark-ips scripts' do
       out, err, status = duel(dir)
       expect(status).to be_success, "#{out}\n#{err}"
       expect(out).to include('with plugins benchmark', 'parse: small', 'parse: large', 'parse: times', 'parse: instance variable')
-      expect(out).to include('6 benchmarks', '0 regressed', '0 errors')
+      expect(out).to include('8 benchmarks', '0 regressed', '0 errors')
     end
   end
 
@@ -58,6 +58,16 @@ RSpec.describe 'duel with benchmark-ips scripts' do
       expect(status).to be_success, "#{out}\n#{err}"
       expect(out).to include('memory only: parse', '1 benchmark in')
       expect(out).not_to include('memsize')
+    end
+  end
+
+  it 'runs the reports of Benchmark.bm and bmbm as benchmarks, with the standard library required as scripts do' do
+    Dir.mktmpdir do |dir|
+      project(dir)
+      out, err, status = duel(dir, '--filter', '^stdlib:')
+      expect(status).to be_success, "#{out}\n#{err}"
+      expect(out).to include('stdlib: bm parse', 'stdlib: bmbm parse', '2 benchmarks in')
+      expect(out).not_to include('user     system')
     end
   end
 

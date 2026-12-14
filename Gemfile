@@ -4,6 +4,7 @@ source 'https://rubygems.org'
 
 gemspec
 
+gem 'benchmark', require: false
 gem 'benchmark-ips'
 gem 'benchmark-memory'
 gem 'danger'
