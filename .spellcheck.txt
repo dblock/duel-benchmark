@@ -27,3 +27,4 @@ SHAs
 SVG
 svg
 rb
+YAML
