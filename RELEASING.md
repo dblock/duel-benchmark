@@ -12,12 +12,12 @@ The Release workflow, run by hand from `master`, does the following in order.
 - Builds the gem, tags `v<version>`, publishes to RubyGems, pushes the release commit and tag, and creates a GitHub Release from the changelog section.
 - Bumps the patch version to the next development version and pushes that commit.
 
-The version lives in `lib/duel/ips/version.rb` and the changelog in `CHANGELOG.md`. Keep the `- Your contribution here.` placeholder in the `Next` section, as validation fails without it. A feature changes the minor version, resetting the patch, before the release, and the `Next` heading changes with it.
+The version lives in `lib/duel/benchmark/version.rb` and the changelog in `CHANGELOG.md`. Keep the `- Your contribution here.` placeholder in the `Next` section, as validation fails without it. A feature changes the minor version, resetting the patch, before the release, and the `Next` heading changes with it.
 
 ## One-Time Setup
 
 1. The `release` environment exists, limited to the `master` branch, with no required reviewers.
-2. Configure a RubyGems trusted publisher for the gem with the repository `dblock/duel-benchmark-ips`, the workflow `release.yml` and the environment `release`. Set the separate workflow repository fields to `dblock` and `ruby-gem-release`, so RubyGems trusts the reusable workflow. For the first release, the gem does not exist yet, so use the pending trusted publishers page of your RubyGems profile.
+2. Configure a RubyGems trusted publisher for the gem with the repository `dblock/duel-benchmark`, the workflow `release.yml` and the environment `release`. Set the separate workflow repository fields to `dblock` and `ruby-gem-release`, so RubyGems trusts the reusable workflow. For the first release, the gem does not exist yet, so use the pending trusted publishers page of your RubyGems profile.
 3. The `master` ruleset blocks force pushes and deletion, with no bypass actors and no pull request requirement, so the workflow can push release commits and tags. Ordinary development still goes through pull requests.
 
 ## Before a Release

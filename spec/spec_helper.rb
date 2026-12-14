@@ -6,11 +6,11 @@ require_relative 'coverage_setup'
 SimpleCov.start do
   enable_coverage :branch
   skip '/spec/'
-  skip 'lib/duel/ips/version.rb'
+  skip 'lib/duel/benchmark/version.rb'
   cover 'lib/**/*.rb'
 end
 
-require 'duel/ips'
+require 'duel/benchmark'
 
 RSpec.configure do |config|
   config.filter_run_when_matching :focus

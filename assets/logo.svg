@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-labelledby="title">
-  <title id="title">duel-benchmark-ips: two crossed swords</title>
+  <title id="title">duel-benchmark: two crossed swords</title>
   <g transform="rotate(-40 100 96)">
   <polygon points="94,26 100,6 106,26 106,130 94,130" fill="#AEB6C2" stroke="#2B2F3A" stroke-width="4" stroke-linejoin="round"/>
   <line x1="100" y1="30" x2="100" y2="122" stroke="#2B2F3A" stroke-width="2" stroke-linecap="round" opacity="0.45"/>

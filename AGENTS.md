@@ -1,4 +1,4 @@
-# Working on Duel-Benchmark-Ips
+# Working on Duel-Benchmark
 
 Read [CONTRIBUTING](CONTRIBUTING.md) and [DESIGN](DESIGN.md) before changing anything.
 
@@ -12,8 +12,8 @@ README has the installation and the first steps. Options and behavior are one pa
 
 ## Layout
 
-- `lib/duel/ips.rb` is the entry point that `c.use :ips` requires. It registers the plugin and adds the scripts to Duel's benchmarks.
-- `lib/duel/ips/shim.rb` defines `Benchmark.ips` and the job it yields.
+- `lib/duel/benchmark.rb` is the entry point that `c.use :benchmark` requires. It registers the plugin and adds the scripts to Duel's benchmarks.
+- `lib/duel/benchmark/shim.rb` defines `Benchmark.ips` and the job it yields.
 - Unit specs are in `spec/duel/`, mirroring `lib/`. `spec/integration/` runs a real `duel` on `spec/fixtures/project`, which takes tens of seconds.
 
 ## Invariant

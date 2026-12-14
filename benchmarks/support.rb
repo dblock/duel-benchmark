@@ -4,7 +4,7 @@ require 'bundler/setup'
 require 'benchmark/ips'
 require 'fileutils'
 require 'tmpdir'
-require 'duel/ips'
+require 'duel/benchmark'
 
 module Benchmarks
   # A stand-in for the top-level DSL of a Duel worker, which records the benchmarks defined on it.
@@ -60,7 +60,7 @@ module Benchmarks
 
   # Runs the block with Benchmark.ips of the shim in place of the gem's, and puts the gem's back after.
   def self.with_shim(recorder)
-    Duel::Ips::Shim.install(dsl: recorder)
+    Duel::Benchmark::Shim.install(dsl: recorder)
     yield
   ensure
     Benchmark.singleton_class.define_method(:ips, REAL_IPS)

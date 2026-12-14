@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Duel
-  module Ips
+  module Benchmark
     # A stand-in for Benchmark.ips of benchmark-ips, which defines each report as a Duel benchmark.
     module Shim
       # Calls of benchmark-ips that Duel does by itself: settings, and the output of a run.
@@ -76,8 +76,8 @@ module Duel
       # the library later reopens.
       def self.install(dsl: TOPLEVEL_BINDING.receiver)
         Object.const_set(:Benchmark, Module.new) unless Object.const_defined?(:Benchmark)
-        Benchmark.define_singleton_method(:ips) { |*_args, **_options, &block| Shim.ips(dsl, &block) }
-        Benchmark.define_singleton_method(:memory) { |*_args, **_options, &block| Shim.memory(&block) }
+        ::Benchmark.define_singleton_method(:ips) { |*_args, **_options, &block| Shim.ips(dsl, &block) }
+        ::Benchmark.define_singleton_method(:memory) { |*_args, **_options, &block| Shim.memory(&block) }
         FEATURES.each { |feature| $LOADED_FEATURES << feature unless $LOADED_FEATURES.include?(feature) }
       end
     end

@@ -41,7 +41,7 @@ end
 
 labels = Benchmarks.labels(COUNT)
 config = ->(extra) { "Duel.configure do |c|\n  c.library = 'fixture'\n#{extra}end\n" }
-ips = { '.duel.rb' => config.call("  c.use :ips, scripts: 'bench/**/*.rb'\n"), 'bench/all.rb' => Benchmarks.script(COUNT) }
+ips = { '.duel.rb' => config.call("  c.use :benchmark, scripts: 'bench/**/*.rb'\n"), 'bench/all.rb' => Benchmarks.script(COUNT) }
 native = {
   '.duel.rb' => config.call(''),
   'duel/all_duel.rb' => "require 'fixture'\n#{labels.map { |label| "duel(#{label.inspect}) { Fixture.run }" }.join("\n")}\n"
@@ -49,7 +49,7 @@ native = {
 
 puts "\n== A duel over #{COUNT} benchmarks, median of #{RUNS} runs (seconds) =="
 { 'ips scripts through the plugin' => ips, 'native Duel files' => native }.each do |name, files|
-  Dir.mktmpdir('duel-ips-bench') do |dir|
+  Dir.mktmpdir('duel-benchmark-bench') do |dir|
     project(dir, files)
     times = Array.new(RUNS) { duel(dir) }.sort
     puts format('%-34<name>s %<median>6.2f', name: name, median: times[times.size / 2])
