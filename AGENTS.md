@@ -19,7 +19,7 @@ README has the installation and the first steps. Options and behavior are one pa
 ## Invariant
 
 - The plugin never modifies a user's benchmark-ips scripts.
-- A script's own `require 'benchmark/ips'` must not replace the shim, with or without the benchmark-ips gem installed.
+- A script's own `require 'benchmark/ips'` or `require 'benchmark/memory'` must not replace the shim, with or without those gems installed. A memory report defines no benchmark.
 - Do not require the `benchmark` library. It is not a default gem on Ruby 4.
 - Use only Duel's public plugin API: `Duel.plugin`, `configure` and the `duel` DSL.
 - Supported Rubies are 3.3 and later, the floor of Duel 0.3.

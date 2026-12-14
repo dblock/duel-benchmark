@@ -67,6 +67,28 @@ RSpec.describe Duel::Ips::Shim do
     end
   end
 
+  describe 'Benchmark.memory' do
+    let(:job) { described_class::MemoryJob.new }
+
+    it 'ignores a report and an item, which Duel measures as part of the benchmarks of the script' do
+      expect([job.report('parse') { 1 }, job.item('parse') { 1 }]).to eq([nil, nil])
+    end
+
+    it 'ignores the calls that Duel does by itself' do
+      expect(described_class::IGNORED.map { |name| job.public_send(name, 1, key: 2) }.uniq).to eq([nil])
+    end
+
+    it 'yields a job and returns it' do
+      yielded = nil
+      job = described_class.memory { |x| yielded = x }
+      expect([yielded, job.class]).to eq([job, described_class::MemoryJob])
+    end
+
+    it 'works without a block' do
+      expect(described_class.memory).to be_a(described_class::MemoryJob)
+    end
+  end
+
   describe '.ips' do
     def hooked(dsl, index = 0)
       context = Object.new
@@ -116,8 +138,8 @@ RSpec.describe Duel::Ips::Shim do
 
   describe '.install in this process' do
     after do
-      Benchmark.singleton_class.send(:remove_method, :ips) if Benchmark.respond_to?(:ips)
-      $LOADED_FEATURES.delete('benchmark/ips.rb')
+      %i[ips memory].each { |name| Benchmark.singleton_class.send(:remove_method, name) if Benchmark.respond_to?(name) }
+      described_class::FEATURES.each { |feature| $LOADED_FEATURES.delete(feature) }
     end
 
     it 'defines Benchmark.ips, yielding a job of the dsl, and returning it' do
@@ -140,9 +162,16 @@ RSpec.describe Duel::Ips::Shim do
       expect(existing).to respond_to(:ips)
     end
 
-    it 'marks benchmark/ips as loaded once, however often it is installed' do
+    it 'marks benchmark/ips and benchmark/memory as loaded once, however often it is installed' do
       2.times { described_class.install(dsl: dsl) }
-      expect($LOADED_FEATURES.count('benchmark/ips.rb')).to eq(1)
+      expect(described_class::FEATURES.map { |feature| $LOADED_FEATURES.count(feature) }).to eq([1, 1])
+    end
+
+    it 'defines Benchmark.memory, which yields a job that defines no benchmark' do
+      described_class.install(dsl: dsl)
+      yielded = nil
+      Benchmark.memory(quiet: true) { |x| yielded = x.tap { |job| job.report('parse') { 1 } } }
+      expect([yielded.class, dsl.benchmarks]).to eq([described_class::MemoryJob, []])
     end
 
     it 'defaults to the dsl of the top level' do
@@ -184,6 +213,17 @@ RSpec.describe Duel::Ips::Shim do
         puts $LOADED_FEATURES.count('benchmark/ips.rb')
       RUBY
       expect(out).to eq("1\n")
+    end
+
+    it "keeps a script's own require from loading another benchmark/memory, and runs Benchmark.memory" do
+      out, err, status = ruby(<<~RUBY)
+        require 'duel/ips/shim'
+        Duel::Ips::Shim.install
+        puts require('benchmark/memory')
+        Benchmark.memory { |x| x.report('one') { 1 }; x.compare! }
+        puts 'done'
+      RUBY
+      expect([out, status.success?, err]).to eq(["false\ndone\n", true, ''])
     end
   end
 end

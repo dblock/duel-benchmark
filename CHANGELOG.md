@@ -10,4 +10,5 @@
 - [#8](https://github.com/dblock/duel-benchmark-ips/pull/8): Add release automation with ruby-gem-release and RubyGems trusted publishing - [@dblock](https://github.com/dblock).
 - [#9](https://github.com/dblock/duel-benchmark-ips/pull/9): Lint the YAML workflows, and check Markdown links and the documented list of ignored calls in the specs - [@dblock](https://github.com/dblock).
 - [#10](https://github.com/dblock/duel-benchmark-ips/pull/10): Capture a script's instance variables once per `Benchmark.ips` block, as benchmark-ips sees them when it runs, which makes registering reports up to 11 times faster - [@dblock](https://github.com/dblock).
+- [#12](https://github.com/dblock/duel-benchmark-ips/pull/12): Ignore `Benchmark.memory` and `require 'benchmark/memory'`, so a script that also runs its reports through benchmark-memory no longer repeats its output in every worker - [@dblock](https://github.com/dblock).
 - Your contribution here.

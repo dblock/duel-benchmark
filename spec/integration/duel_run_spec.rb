@@ -37,7 +37,17 @@ RSpec.describe 'duel with benchmark-ips scripts' do
       out, err, status = duel(dir)
       expect(status).to be_success, "#{out}\n#{err}"
       expect(out).to include('with plugins ips', 'parse: small', 'parse: large', 'parse: times', 'parse: instance variable')
-      expect(out).to include('4 benchmarks', '0 regressed', '0 errors')
+      expect(out).to include('5 benchmarks', '0 regressed', '0 errors')
+    end
+  end
+
+  it 'does not run benchmark-memory, nor define a benchmark for its report' do
+    Dir.mktmpdir do |dir|
+      project(dir)
+      out, err, status = duel(dir, '--filter', '^memory:')
+      expect(status).to be_success, "#{out}\n#{err}"
+      expect(out).to include('memory: parse', '1 benchmark in')
+      expect(out).not_to include('memsize')
     end
   end
 

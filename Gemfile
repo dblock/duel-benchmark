@@ -5,6 +5,7 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'benchmark-ips'
+gem 'benchmark-memory'
 gem 'danger'
 gem 'danger-changelog', require: false
 gem 'danger-pr-comment', require: false
