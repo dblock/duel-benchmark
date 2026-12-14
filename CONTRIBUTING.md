@@ -35,6 +35,7 @@ bundle exec rake bench:quick
 - `benchmarks/shim.rb` times registering 100, 1,000 and 5,000 reports, with and without instance variables, and loading a whole script. Its inputs are generated from a seeded generator, and it checks the registered benchmarks before timing.
 - `benchmarks/end_to_end.rb` times a real `duel` over the same benchmarks as ips scripts and as native Duel files.
 - `rake bench:quick` uses fewer sizes and less time. The Benchmarks workflow runs it on demand only, with `workflow_dispatch`, and posts the table to the job summary. It asserts nothing, as runners vary.
+- `bench/` has the scripts that Duel runs on the plugin itself, written for benchmark-ips and benchmark-memory like any project's: `bundle exec duel --force` runs them against the code itself, and `bundle exec duel` against the branch it came from. The Perf workflow runs Duel on every pull request, with the report in the job summary. The Perf Comment workflow comments on the pull request with the report when a benchmark fails, once it is on `master`. A new script needs a label that no other script has.
 - Report measured before and after numbers, with the Ruby version and CPU, in a pull request that changes performance.
 
 ## Pull Requests

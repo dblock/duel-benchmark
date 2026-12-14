@@ -14,4 +14,5 @@
 - [#13](https://github.com/dblock/duel-benchmark/pull/13): Rename the gem to `duel-benchmark`, the plugin to `:benchmark` and the module to `Duel::Benchmark`, as it will run more of the benchmark gems than benchmark-ips - [@dblock](https://github.com/dblock).
 - [#15](https://github.com/dblock/duel-benchmark/pull/15): Run `Benchmark.memory` reports of benchmark-memory as Duel benchmarks, once with the same reports of `Benchmark.ips`, and check that the gem depends on Duel alone - [@dblock](https://github.com/dblock).
 - [#16](https://github.com/dblock/duel-benchmark/pull/16): Document benchmark-memory reports in the README - [@dblock](https://github.com/dblock).
+- [#17](https://github.com/dblock/duel-benchmark/pull/17): Run the plugin's own benchmark-ips and benchmark-memory scripts under Duel, in a Perf workflow - [@dblock](https://github.com/dblock).
 - Your contribution here.
