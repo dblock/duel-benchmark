@@ -16,4 +16,5 @@
 - [#16](https://github.com/dblock/duel-benchmark/pull/16): Document benchmark-memory reports in the README - [@dblock](https://github.com/dblock).
 - [#17](https://github.com/dblock/duel-benchmark/pull/17): Run the plugin's own benchmark-ips and benchmark-memory scripts under Duel, in a Perf workflow - [@dblock](https://github.com/dblock).
 - [#19](https://github.com/dblock/duel-benchmark/pull/19): Run the reports of `Benchmark.bm`, `bmbm` and `benchmark` of the standard library as Duel benchmarks - [@dblock](https://github.com/dblock).
+- [#20](https://github.com/dblock/duel-benchmark/pull/20): Let the Danger Comment workflow comment on pull requests of a stack, whose base is not `master` - [@dblock](https://github.com/dblock).
 - Your contribution here.
