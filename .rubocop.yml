@@ -47,6 +47,11 @@ Metrics/BlockLength:
   Exclude:
     - 'spec/**/*'
 
+# The integration spec describes behavior of a real duel run, not one class.
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/integration/**/*'
+
 RSpec/ExampleLength:
   Enabled: false
 

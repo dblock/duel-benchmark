@@ -8,8 +8,9 @@ A Duel plugin that runs existing benchmark-ips scripts as Duel benchmarks. It is
 
 ## Layout
 
-- `lib/duel/ips.rb` is the entry point that `c.use :ips` requires. Code goes under `lib/duel/ips/`.
-- Specs are in `spec/`, mirroring `lib/`.
+- `lib/duel/ips.rb` is the entry point that `c.use :ips` requires. It registers the plugin and adds the scripts to Duel's benchmarks.
+- `lib/duel/ips/shim.rb` defines `Benchmark.ips` and the job it yields.
+- Unit specs are in `spec/duel/`, mirroring `lib/`. `spec/integration/` runs a real `duel` on `spec/fixtures/project`, which takes tens of seconds.
 
 ## Invariant
 

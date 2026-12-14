@@ -4,6 +4,7 @@ require 'bundler/setup'
 require_relative 'coverage_setup'
 
 SimpleCov.start do
+  enable_coverage :branch
   skip '/spec/'
   skip 'lib/duel/ips/version.rb'
   cover 'lib/**/*.rb'
