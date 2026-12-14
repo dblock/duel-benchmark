@@ -8,14 +8,14 @@ Benchmarks.sizes.each do |count|
 
   [0, 20].each do |variables|
     recorder = Benchmarks::Recorder.new(variables)
-    Duel::Benchmark::Shim.ips(recorder) { |x| labels.each { |label| x.report(label) { 1 } } }
+    Duel::Benchmark::Shim.run(recorder) { |x| labels.each { |label| x.report(label) { 1 } } }
     Benchmarks.check!(recorder, count)
 
     puts "\n== Registering #{count} reports with #{variables} instance variables =="
     Benchmark.ips do |x|
       x.config(**Benchmarks.timing)
       x.report("#{count} reports, #{variables} variables") do
-        Duel::Benchmark::Shim.ips(Benchmarks::Recorder.new(variables)) { |x| labels.each { |label| x.report(label) { 1 } } }
+        Duel::Benchmark::Shim.run(Benchmarks::Recorder.new(variables)) { |x| labels.each { |label| x.report(label) { 1 } } }
       end
     end
   end

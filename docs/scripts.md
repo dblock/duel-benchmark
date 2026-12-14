@@ -12,7 +12,17 @@ Under `duel`, each worker process loads your scripts, with a `Benchmark.ips` tha
 | `x.compare!`, `hold!`, `json!`, `save!`                                                 | Does nothing. Duel reports, and compares versions of your code, not reports of one script.               |
 | `Benchmark.ips` itself                                                                  | Returns the job it yields.                                                                               |
 
-A script's `require 'benchmark/ips'` or `require 'benchmark/memory'` does nothing under Duel, whether the gems are installed or not, so the memory report of a script that has one does not run, and prints nothing, in each worker.
+A script's `require 'benchmark/ips'` or `require 'benchmark/memory'` does nothing under Duel, whether the gems are installed or not, so neither gem runs, or needs to be in your bundle. duel-benchmark depends on Duel alone.
+
+## Which Gems Run
+
+Duel runs a report as a benchmark, and measures its CPU time, instructions and allocations. So a gem runs where it has labeled reports, and not where it times or asserts on a block of its own.
+
+| Gem                                                                                  | Under Duel                                                                                                                                                                                                                                                                                                         |
+| ---                                                                                  | ---                                                                                                                                                                                                                                                                                                                |
+| benchmark-ips, `Benchmark.ips`                                                       | Each report is a benchmark.                                                                                                                                                                                                                                                                                        |
+| benchmark-memory, `Benchmark.memory`                                                 | Each report is a benchmark too, and Duel's allocations are the memory report. A label that `Benchmark.ips` defines too is the same benchmark, so a script that runs both, as in `%i[ips memory].each`, defines it once. The calls of the job that Duel does by itself, such as `compare!` and `hold!`, do nothing. |
+| benchmark-perf, benchmark-malloc, benchmark-trend, rspec-benchmark, benchmark_driver | Not supported. They have no labeled reports to define, return a number or assert on one, or take their code as a string, which Duel can't run. Their scripts run as written, where the gems are installed, and define no benchmark.                                                                                |
 
 ## Setup Above the Report
 
