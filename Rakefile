@@ -4,6 +4,21 @@ require 'bundler/gem_tasks'
 require 'rspec/core/rake_task'
 require 'rubocop/rake_task'
 
+require 'ruby-gem-release/workflow/ruby_gem'
+require 'ruby-gem-release/changelog'
+
+# Releases run through the Release workflow on GitHub Actions, so the local Bundler release tasks abort.
+%w[release release:rubygem_push release:source_control_push].each do |name|
+  Rake::Task[name].clear
+  desc 'Disabled: releases run through GitHub Actions'
+  task(name) { abort "#{name} is disabled; releases run through GitHub Actions" }
+end
+
+RubyGemRelease::Workflow::RubyGem.new(
+  version: RubyGemRelease::Version::RubyConstant.new(path: 'lib/duel/ips/version.rb', constant: 'VERSION'),
+  changelog: RubyGemRelease::Changelog::Intridea.new
+).install_tasks
+
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new
 

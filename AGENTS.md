@@ -36,6 +36,10 @@ Keep Test, Lint, Package and Danger as separate workflows, with actions pinned t
 
 `assets/generate_logo.rb` is the source of `assets/logo.svg`. Change the script and regenerate, never edit the SVG by hand.
 
+## Releasing
+
+Releases run only through the Release workflow, from `.github/workflows/release.yml`, which calls ruby-gem-release at the version it pins, and `Rakefile` installs its tasks and disables the Bundler `rake release`. Never dispatch the workflow, publish, tag, or change the trusted publisher without explicit authorization, and never publish or tag by hand. Keep the `- Your contribution here.` placeholder in the changelog, as release validation needs it. See RELEASING.
+
 ## Validation
 
 Run `bundle exec rake spec`, `bundle exec rubocop` and `bundle exec rake build` before every push. Danger runs only in pull request CI. Branch, stacked pull request, rebase-only merge, changelog and attribution rules are in CONTRIBUTING. Release safety is in RELEASING. The `master` ruleset has no pull request requirement.
