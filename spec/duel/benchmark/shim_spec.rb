@@ -162,10 +162,9 @@ RSpec.describe Duel::Benchmark::Shim do
   end
 
   describe '.install in this process' do
-    after do
-      %i[ips memory].each { |name| Benchmark.singleton_class.send(:remove_method, name) if Benchmark.respond_to?(name) }
-      described_class::FEATURES.each { |feature| $LOADED_FEATURES.delete(feature) }
-    end
+    before { stub_const('Benchmark', Module.new) }
+
+    after { described_class::FEATURES.each { |feature| $LOADED_FEATURES.delete(feature) } }
 
     it 'defines Benchmark.ips, yielding a job of the dsl, and returning it' do
       described_class.install(dsl: dsl)
@@ -187,6 +186,12 @@ RSpec.describe Duel::Benchmark::Shim do
       expect(existing).to respond_to(:ips)
     end
 
+    it 'defines the Benchmark module where there is none, as on Ruby 4 without the library' do
+      hide_const('Benchmark')
+      described_class.install(dsl: dsl)
+      expect(Benchmark).to respond_to(:ips, :memory, :bm, :bmbm, :benchmark)
+    end
+
     it 'marks benchmark/ips and benchmark/memory as loaded once, however often it is installed' do
       2.times { described_class.install(dsl: dsl) }
       expect(described_class::FEATURES.map { |feature| $LOADED_FEATURES.count(feature) }).to eq([1, 1])
@@ -201,6 +206,44 @@ RSpec.describe Duel::Benchmark::Shim do
         x.compare!
       end
       expect(dsl.benchmarks.map { |b| b[:name] }).to eq(['parse', 'memory only'])
+    end
+
+    it 'defines Benchmark.bm, bmbm and benchmark of the standard library, whose arguments it ignores' do
+      described_class.install(dsl: dsl)
+      Benchmark.bm(7) { |x| x.report('bm') { 1 } }
+      Benchmark.bmbm(7) { |x| x.item('bmbm') { 1 } }
+      Benchmark.benchmark(Benchmark::CAPTION, 7, Benchmark::FORMAT, 'total:') { |x| x.report('benchmark') { 1 } } if defined?(Benchmark::CAPTION)
+      Benchmark.benchmark('', 7, '', 'total:') { |x| x.report('benchmark') { 1 } }
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(%w[bm bmbm benchmark])
+    end
+
+    it 'defines a report of the standard library once with the same report of the gems, in either order' do
+      described_class.install(dsl: dsl)
+      Benchmark.bm { |x| x.report('parse') { 1 } }
+      Benchmark.ips { |x| x.report('parse') { 1 } }
+      Benchmark.memory { |x| x.report('render') { 1 } }
+      Benchmark.bmbm { |x| x.report('render') { 1 } }
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(%w[parse render])
+    end
+
+    it 'refuses a report of the standard library without a label, which it defaults to an empty one' do
+      described_class.install(dsl: dsl)
+      expect { Benchmark.bm { |x| x.report { 1 } } }.to raise_error(ArgumentError, 'report: give a label')
+    end
+
+    it 'keeps its calls when the standard library defines them again, as a script that requires it does' do
+      described_class.install(dsl: dsl)
+      Benchmark.define_singleton_method(:bm) { |*| raise 'the real Benchmark.bm ran' }
+      Benchmark.bm { |x| x.report('parse') { 1 } }
+      expect(dsl.benchmarks.map { |b| b[:name] }).to eq(['parse'])
+    end
+
+    it 'returns the module of its calls, whose removal puts Benchmark back' do
+      Benchmark.define_singleton_method(:bm) { |*| :real }
+      entry_points = described_class.install(dsl: dsl)
+      during = Benchmark.bm.class
+      entry_points.instance_methods(false).each { |name| entry_points.send(:remove_method, name) }
+      expect([during, Benchmark.bm]).to eq([described_class::Job, :real])
     end
 
     it 'defaults to the dsl of the top level' do

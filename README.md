@@ -4,7 +4,7 @@
 
 [![Test](https://github.com/dblock/duel-benchmark/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark?branch=master) [![Gem Version](https://badge.fury.io/rb/duel-benchmark.svg)](https://rubygems.org/gems/duel-benchmark)
 
-Already have [benchmark-ips](https://github.com/evanphx/benchmark-ips) or [benchmark-memory](https://github.com/michaelherold/benchmark-memory) scripts? This [Duel](https://github.com/sferik/duel-ruby) plugin runs them, unchanged, as Duel benchmarks, so a pull request that makes your code slower fails CI. You keep your scripts and add one line to your Duel configuration.
+Already have [benchmark-ips](https://github.com/evanphx/benchmark-ips) or [benchmark-memory](https://github.com/michaelherold/benchmark-memory) scripts, or scripts that use `Benchmark.bm` of Ruby's standard library? This [Duel](https://github.com/sferik/duel-ruby) plugin runs them, unchanged, as Duel benchmarks, so a pull request that makes your code slower fails CI. You keep your scripts and add one line to your Duel configuration.
 
 benchmark-ips tells you how fast code is. Duel tells you whether a change made it slower, by running the old and the new code side by side and comparing them with a confidence interval. Duel also counts the allocations of every benchmark, and the plugin connects the two.
 
@@ -61,10 +61,23 @@ require 'benchmark/memory'
 end
 ```
 
+## Standard Library Reports
+
+The reports of `Benchmark.bm`, `bmbm` and `benchmark` of Ruby's standard library, the benchmark gem on Ruby 4, are Duel benchmarks too, and the script runs as it is. Duel measures them as it does the others, so the table of wall-clock times that the script printed does not print. `Benchmark.realtime` and `measure` have no label, so they run as written.
+
+```ruby
+# bench/parse.rb
+require 'benchmark'
+
+Benchmark.bm(12) do |x|
+  x.report('parse: small') { MyParser.parse('[1, 2, 3]') }
+end
+```
+
 ## Documentation
 
 - [Configuration](docs/configuration.md) covers the `scripts` option and where scripts live.
-- [How Scripts Run](docs/scripts.md) covers which calls of benchmark-ips and benchmark-memory do what, which other benchmark gems run, and what to change in a script that Duel can't run as it is.
+- [How Scripts Run](docs/scripts.md) covers which calls of benchmark-ips and benchmark-memory do what, which other benchmark gems and libraries run, and what to change in a script that Duel can't run as it is.
 
 ## Contributing
 
