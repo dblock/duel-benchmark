@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="Two crossed swords, the logo of duel-benchmark-ips" width="107">
+
 # duel-benchmark-ips
 
 [![Test](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark-ips/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark-ips?branch=master) [![Gem Version](https://badge.fury.io/rb/duel-benchmark-ips.svg)](https://rubygems.org/gems/duel-benchmark-ips)

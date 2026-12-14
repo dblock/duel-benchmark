@@ -27,3 +27,7 @@ Duel.configure { |c| c.use :ips, scripts: 'bench/**/*.rb' }
 ## Benchmarks
 
 The benchmarks use benchmark-ips, the library whose scripts this plugin runs, and the standard in Ruby. They measure the shim's own phases, registering reports and loading a script, and a real `duel` against native Duel files, to show that the plugin adds little to Duel's own cost. Inputs are generated from a seeded generator, so runs compare.
+
+## Logo
+
+The logo is two crossed swords over an amber pivot, for a duel. It is original artwork, drawn by `assets/generate_logo.rb`, which writes `assets/logo.svg`, so there is no upstream artwork or license to preserve. To change it, edit the script and run `ruby assets/generate_logo.rb` from the project root. The README shows it at 107 pixels wide.

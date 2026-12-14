@@ -24,3 +24,6 @@ benchmark
 benchmarks
 CPU
 SHAs
+SVG
+svg
+rb
