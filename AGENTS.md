@@ -36,6 +36,10 @@ Keep Test, Lint, Package and Danger as separate workflows, with actions pinned t
 
 `assets/generate_logo.rb` is the source of `assets/logo.svg`. Change the script and regenerate, never edit the SVG by hand.
 
+## Documentation Checks
+
+Lint and `spec/documentation_spec.rb` are the documentation checks. When you add a page to `docs/`, link it from README. When you change which calls the shim ignores, update `docs/scripts.md`. Do not suppress a documentation check to pass it.
+
 ## Releasing
 
 Releases run only through the Release workflow, from `.github/workflows/release.yml`, which calls ruby-gem-release at the version it pins, and `Rakefile` installs its tasks and disables the Bundler `rake release`. Never dispatch the workflow, publish, tag, or change the trusted publisher without explicit authorization, and never publish or tag by hand. Keep the `- Your contribution here.` placeholder in the changelog, as release validation needs it. See RELEASING.

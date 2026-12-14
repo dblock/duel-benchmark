@@ -6,6 +6,9 @@ AllCops:
   TargetRubyVersion: 3.3
   NewCops: enable
   SuggestExtensions: false
+  Include:
+    - '.github/**/*.yml'
+    - '.rubocop.yml'
   Exclude:
     - 'vendor/**/*'
     - 'bin/**/*'
@@ -16,6 +19,18 @@ plugins:
   - rubocop-rake
   - rubocop-rspec
   - rubocop-spellcheck
+  - rubocop-yaml
+
+# The YAML cops otherwise run on Ruby files, and skip hidden workflow paths.
+YAML/Lint/InvalidSyntax:
+  Include:
+    - '.github/**/*.yml'
+    - '.rubocop.yml'
+
+YAML/Lint/DuplicateKey:
+  Include:
+    - '.github/**/*.yml'
+    - '.rubocop.yml'
 
 Spellcheck:
   DictionaryFiles:
@@ -41,6 +56,10 @@ Markdown/HeadingCapitalization:
     - duel
     - benchmark
     - ips
+
+# GitHub and Markdown conventions fix file names, such as FUNDING.yml and README.md.
+Naming/FileName:
+  Enabled: false
 
 Style/Documentation:
   Enabled: false

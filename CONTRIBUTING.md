@@ -11,7 +11,7 @@ bundle exec rubocop
 bundle exec rake build
 ```
 
-`bundle exec rake` runs the specs and RuboCop. RuboCop also checks Markdown, prose, spelling and code in Markdown. Add reviewed words to `.spellcheck.txt` instead of disabling the check. Specs write line and branch coverage to `coverage/`, and CI sends it to Coveralls. Aim for coverage close to 100% of the code under `lib/`, and report remaining gaps with reasons.
+`bundle exec rake` runs the specs and RuboCop. RuboCop also checks Markdown, prose, spelling and code in Markdown. Add reviewed words to `.spellcheck.txt` instead of disabling the check. RuboCop also checks the YAML workflows for syntax and duplicate keys. `spec/documentation_spec.rb` checks that every relative Markdown link points to a file and heading that exist, that README links every page in `docs/`, and that `docs/scripts.md` names every call that the shim ignores. Specs write line and branch coverage to `coverage/`, and CI sends it to Coveralls. Aim for coverage close to 100% of the code under `lib/`, and report remaining gaps with reasons.
 
 ## Tests
 
