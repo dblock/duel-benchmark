@@ -1,8 +1,8 @@
-<img src="assets/logo.svg" alt="Two crossed swords, the logo of duel-benchmark-ips" width="107">
+<img src="assets/logo.svg" alt="Two crossed swords, the logo of duel-benchmark" width="107">
 
-# duel-benchmark-ips
+# duel-benchmark
 
-[![Test](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark-ips/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark-ips/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark-ips?branch=master) [![Gem Version](https://badge.fury.io/rb/duel-benchmark-ips.svg)](https://rubygems.org/gems/duel-benchmark-ips)
+[![Test](https://github.com/dblock/duel-benchmark/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark?branch=master) [![Gem Version](https://badge.fury.io/rb/duel-benchmark.svg)](https://rubygems.org/gems/duel-benchmark)
 
 Already have [benchmark-ips](https://github.com/evanphx/benchmark-ips) scripts? This [Duel](https://github.com/sferik/duel-ruby) plugin runs them, unchanged, as Duel benchmarks, so a pull request that makes your code slower fails CI. You keep your scripts and add one line to your Duel configuration.
 
@@ -13,7 +13,7 @@ benchmark-ips tells you how fast code is. Duel tells you whether a change made i
 You need Ruby 3.3 or later and Duel 0.3.2 or later, in a project with a Git history.
 
 ```sh
-bundle add duel duel-benchmark-ips --group development
+bundle add duel duel-benchmark --group development
 ```
 
 ## Usage
@@ -38,7 +38,7 @@ end
 ```ruby
 # .duel.rb
 Duel.configure do |c|
-  c.use :ips, scripts: 'bench/**/*.rb'
+  c.use :benchmark, scripts: 'bench/**/*.rb'
 end
 ```
 

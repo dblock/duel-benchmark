@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require_relative 'lib/duel/ips/version'
+require_relative 'lib/duel/benchmark/version'
 
 Gem::Specification.new do |spec|
-  spec.name = 'duel-benchmark-ips'
-  spec.version = Duel::Ips::VERSION
+  spec.name = 'duel-benchmark'
+  spec.version = Duel::Benchmark::VERSION
   spec.authors = ['Daniel Doubrovkine']
   spec.summary = 'Run existing benchmark-ips scripts as Duel benchmarks'
-  spec.description = 'A Duel plugin: c.use :ips, scripts: runs benchmark-ips scripts, unchanged, as Duel benchmarks.'
-  spec.homepage = 'https://github.com/dblock/duel-benchmark-ips'
+  spec.description = 'A Duel plugin: c.use :benchmark, scripts: runs benchmark-ips scripts, unchanged, as Duel benchmarks.'
+  spec.homepage = 'https://github.com/dblock/duel-benchmark'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.3'
   spec.metadata = {

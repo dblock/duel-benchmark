@@ -23,7 +23,7 @@ end
 
 svg = <<~SVG
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-labelledby="title">
-    <title id="title">duel-benchmark-ips: two crossed swords</title>
+    <title id="title">duel-benchmark: two crossed swords</title>
     #{sword(-40)}
     #{sword(40)}
     <circle cx="#{PIVOT[0]}" cy="#{PIVOT[1]}" r="10" fill="#{AMBER}" stroke="#{INK}" stroke-width="4"/>

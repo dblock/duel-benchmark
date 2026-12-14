@@ -4,7 +4,7 @@ require 'spec_helper'
 require 'open3'
 require 'rbconfig'
 
-RSpec.describe Duel::Ips::Shim do
+RSpec.describe Duel::Benchmark::Shim do
   let(:dsl) do
     Class.new do
       attr_reader :benchmarks
@@ -189,9 +189,9 @@ RSpec.describe Duel::Ips::Shim do
 
     it 'defines Benchmark.ips without the benchmark library' do
       out, err, status = ruby(<<~RUBY)
-        require 'duel/ips/shim'
+        require 'duel/benchmark/shim'
         class Recorder; def duel(name, **, &) = puts("duel \#{name}"); end
-        Duel::Ips::Shim.install(dsl: Recorder.new)
+        Duel::Benchmark::Shim.install(dsl: Recorder.new)
         Benchmark.ips { |x| x.config(time: 1); x.report('one') { 1 }; x.compare! }
       RUBY
       expect([out, status.success?, err]).to eq(["duel one\n", true, ''])
@@ -199,8 +199,8 @@ RSpec.describe Duel::Ips::Shim do
 
     it "keeps a script's own require from loading another benchmark/ips" do
       out, err, status = ruby(<<~RUBY)
-        require 'duel/ips/shim'
-        Duel::Ips::Shim.install
+        require 'duel/benchmark/shim'
+        Duel::Benchmark::Shim.install
         puts require('benchmark/ips')
       RUBY
       expect([out, status.success?, err]).to eq(["false\n", true, ''])
@@ -208,8 +208,8 @@ RSpec.describe Duel::Ips::Shim do
 
     it 'marks benchmark/ips as loaded once' do
       out, = ruby(<<~RUBY)
-        require 'duel/ips/shim'
-        2.times { Duel::Ips::Shim.install }
+        require 'duel/benchmark/shim'
+        2.times { Duel::Benchmark::Shim.install }
         puts $LOADED_FEATURES.count('benchmark/ips.rb')
       RUBY
       expect(out).to eq("1\n")
@@ -217,8 +217,8 @@ RSpec.describe Duel::Ips::Shim do
 
     it "keeps a script's own require from loading another benchmark/memory, and runs Benchmark.memory" do
       out, err, status = ruby(<<~RUBY)
-        require 'duel/ips/shim'
-        Duel::Ips::Shim.install
+        require 'duel/benchmark/shim'
+        Duel::Benchmark::Shim.install
         puts require('benchmark/memory')
         Benchmark.memory { |x| x.report('one') { 1 }; x.compare! }
         puts 'done'

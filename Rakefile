@@ -15,7 +15,7 @@ require 'ruby-gem-release/changelog'
 end
 
 RubyGemRelease::Workflow::RubyGem.new(
-  version: RubyGemRelease::Version::RubyConstant.new(path: 'lib/duel/ips/version.rb', constant: 'VERSION'),
+  version: RubyGemRelease::Version::RubyConstant.new(path: 'lib/duel/benchmark/version.rb', constant: 'VERSION'),
   changelog: RubyGemRelease::Changelog::Intridea.new
 ).install_tasks
 

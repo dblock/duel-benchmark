@@ -8,19 +8,19 @@ Benchmarks.sizes.each do |count|
 
   [0, 20].each do |variables|
     recorder = Benchmarks::Recorder.new(variables)
-    Duel::Ips::Shim.ips(recorder) { |x| labels.each { |label| x.report(label) { 1 } } }
+    Duel::Benchmark::Shim.ips(recorder) { |x| labels.each { |label| x.report(label) { 1 } } }
     Benchmarks.check!(recorder, count)
 
     puts "\n== Registering #{count} reports with #{variables} instance variables =="
     Benchmark.ips do |x|
       x.config(**Benchmarks.timing)
       x.report("#{count} reports, #{variables} variables") do
-        Duel::Ips::Shim.ips(Benchmarks::Recorder.new(variables)) { |x| labels.each { |label| x.report(label) { 1 } } }
+        Duel::Benchmark::Shim.ips(Benchmarks::Recorder.new(variables)) { |x| labels.each { |label| x.report(label) { 1 } } }
       end
     end
   end
 
-  Dir.mktmpdir('duel-ips-bench') do |dir|
+  Dir.mktmpdir('duel-benchmark-bench') do |dir|
     path = File.join(dir, 'script.rb')
     File.write(path, Benchmarks.script(count, variables: 20))
     recorder = Benchmarks::Recorder.new(20)

@@ -2,5 +2,5 @@
 
 Duel.configure do |c|
   c.library = 'fixture'
-  c.use :ips, scripts: 'bench/**/*.rb'
+  c.use :benchmark, scripts: 'bench/**/*.rb'
 end

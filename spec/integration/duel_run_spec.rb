@@ -36,7 +36,7 @@ RSpec.describe 'duel with benchmark-ips scripts' do
       project(dir)
       out, err, status = duel(dir)
       expect(status).to be_success, "#{out}\n#{err}"
-      expect(out).to include('with plugins ips', 'parse: small', 'parse: large', 'parse: times', 'parse: instance variable')
+      expect(out).to include('with plugins benchmark', 'parse: small', 'parse: large', 'parse: times', 'parse: instance variable')
       expect(out).to include('5 benchmarks', '0 regressed', '0 errors')
     end
   end

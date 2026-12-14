@@ -48,7 +48,7 @@ RSpec.describe DocumentationHelpers do
 
   it 'lists every call that the shim ignores in docs/scripts.md' do
     page = File.read(File.join(described_class::ROOT, 'docs', 'scripts.md'))
-    names = Duel::Ips::Shim::IGNORED.map { |name| name.to_s.delete_suffix('=') }.uniq
+    names = Duel::Benchmark::Shim::IGNORED.map { |name| name.to_s.delete_suffix('=') }.uniq
     expect(names.reject { |name| page.match?(/`(?:x\.)?#{Regexp.escape(name)}`/) }).to be_empty
   end
 end
