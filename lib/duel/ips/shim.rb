@@ -49,6 +49,17 @@ module Duel
         end
       end
 
+      # What Benchmark.memory of benchmark-memory yields. Duel counts the allocations of every benchmark
+      # itself, so a memory report defines no benchmark, and calls the same ones as Job does do nothing.
+      class MemoryJob
+        (%i[report item] + IGNORED).each { |name| define_method(name) { |*, **, &_block| nil } }
+      end
+
+      # Runs a Benchmark.memory block of a script on a job that ignores it.
+      def self.memory(&block)
+        MemoryJob.new.tap { |job| block&.call(job) }
+      end
+
       # Runs a Benchmark.ips block of a script on a job of +dsl+, and captures the instance variables.
       def self.ips(dsl, &block)
         job = Job.new(dsl)
@@ -56,13 +67,18 @@ module Duel
         job.capture_instance_variables
       end
 
-      # Defines Benchmark.ips, and marks benchmark/ips as loaded so that a script's own require does not
-      # replace it with the gem's, installed or not. Ruby 4 has no benchmark library to require, so this
-      # defines the module, which a script that loads the library later reopens.
+      # What install marks as loaded, so that a script's own require does not replace the shim with the
+      # gems', installed or not.
+      FEATURES = %w[benchmark/ips.rb benchmark/memory.rb].freeze
+
+      # Defines Benchmark.ips and Benchmark.memory, and marks benchmark/ips and benchmark/memory as loaded.
+      # Ruby 4 has no benchmark library to require, so this defines the module, which a script that loads
+      # the library later reopens.
       def self.install(dsl: TOPLEVEL_BINDING.receiver)
         Object.const_set(:Benchmark, Module.new) unless Object.const_defined?(:Benchmark)
         Benchmark.define_singleton_method(:ips) { |*_args, **_options, &block| Shim.ips(dsl, &block) }
-        $LOADED_FEATURES << 'benchmark/ips.rb' unless $LOADED_FEATURES.include?('benchmark/ips.rb')
+        Benchmark.define_singleton_method(:memory) { |*_args, **_options, &block| Shim.memory(&block) }
+        FEATURES.each { |feature| $LOADED_FEATURES << feature unless $LOADED_FEATURES.include?(feature) }
       end
     end
   end

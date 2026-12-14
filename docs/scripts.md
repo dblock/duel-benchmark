@@ -12,7 +12,7 @@ Under `duel`, each worker process loads your scripts, with a `Benchmark.ips` tha
 | `x.compare!`, `hold!`, `json!`, `save!`                                                 | Does nothing. Duel reports, and compares versions of your code, not reports of one script.               |
 | `Benchmark.ips` itself                                                                  | Returns the job it yields.                                                                               |
 
-A script's `require 'benchmark/ips'` does nothing under Duel, whether the gem is installed or not.
+A script's `require 'benchmark/ips'` or `require 'benchmark/memory'` does nothing under Duel, whether the gems are installed or not, so the memory report of a script that has one does not run, and prints nothing, in each worker.
 
 ## Setup Above the Report
 
