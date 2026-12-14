@@ -4,9 +4,9 @@
 
 [![Test](https://github.com/dblock/duel-benchmark/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/test.yml) [![Lint](https://github.com/dblock/duel-benchmark/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/lint.yml) [![Package](https://github.com/dblock/duel-benchmark/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/duel-benchmark/actions/workflows/package.yml) [![Coverage Status](https://coveralls.io/repos/github/dblock/duel-benchmark/badge.svg?branch=master)](https://coveralls.io/github/dblock/duel-benchmark?branch=master) [![Gem Version](https://badge.fury.io/rb/duel-benchmark.svg)](https://rubygems.org/gems/duel-benchmark)
 
-Already have [benchmark-ips](https://github.com/evanphx/benchmark-ips) scripts? This [Duel](https://github.com/sferik/duel-ruby) plugin runs them, unchanged, as Duel benchmarks, so a pull request that makes your code slower fails CI. You keep your scripts and add one line to your Duel configuration.
+Already have [benchmark-ips](https://github.com/evanphx/benchmark-ips) or [benchmark-memory](https://github.com/michaelherold/benchmark-memory) scripts? This [Duel](https://github.com/sferik/duel-ruby) plugin runs them, unchanged, as Duel benchmarks, so a pull request that makes your code slower fails CI. You keep your scripts and add one line to your Duel configuration.
 
-benchmark-ips tells you how fast code is. Duel tells you whether a change made it slower, by running the old and the new code side by side and comparing them with a confidence interval. The plugin connects the two.
+benchmark-ips tells you how fast code is. Duel tells you whether a change made it slower, by running the old and the new code side by side and comparing them with a confidence interval. Duel also counts the allocations of every benchmark, and the plugin connects the two.
 
 ## Installation
 
@@ -44,10 +44,27 @@ end
 
 You should see one line for each `x.report`, such as `parse: small`, marked `same`, and a summary like `2 benchmarks in 3s: 0 regressed, 0 faster, 0 errors`. From now on, `bundle exec duel` compares your branch with the commit where it left your main branch, and fails if a benchmark got slower.
 
+## Memory Reports
+
+A script that measures memory with benchmark-memory runs as it is, and its reports are Duel benchmarks too. Duel counts the allocations of each benchmark, so it needs no report of its own, and you don't have to add benchmark-memory to your bundle. A script that runs the same reports through both gems, as below, defines each one once.
+
+```ruby
+# bench/parse.rb
+require 'benchmark/ips'
+require 'benchmark/memory'
+
+%i[ips memory].each do |type|
+  Benchmark.public_send(type) do |x|
+    x.report('parse: small') { MyParser.parse('[1, 2, 3]') }
+    x.compare!
+  end
+end
+```
+
 ## Documentation
 
 - [Configuration](docs/configuration.md) covers the `scripts` option and where scripts live.
-- [How Scripts Run](docs/scripts.md) covers which benchmark-ips calls do what, and what to change in a script that Duel can't run as it is.
+- [How Scripts Run](docs/scripts.md) covers which calls of benchmark-ips and benchmark-memory do what, which other benchmark gems run, and what to change in a script that Duel can't run as it is.
 
 ## Contributing
 
