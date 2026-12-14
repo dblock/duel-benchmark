@@ -20,3 +20,6 @@ DSL
 Ips
 ips
 rebase
+benchmark
+benchmarks
+CPU

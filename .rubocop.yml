@@ -46,6 +46,16 @@ Layout/LineLength:
 Metrics/BlockLength:
   Exclude:
     - 'spec/**/*'
+    - 'benchmarks/**/*'
+
+# Benchmarks are scripts that read top to bottom, which splitting would only obscure.
+Metrics/MethodLength:
+  Exclude:
+    - 'benchmarks/**/*'
+
+Metrics/AbcSize:
+  Exclude:
+    - 'benchmarks/**/*'
 
 # The integration spec describes behavior of a real duel run, not one class.
 RSpec/DescribeClass:
