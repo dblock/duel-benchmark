@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   duel:
-    uses: sferik/duel-ruby/.github/workflows/duel.yml@8f022d4d29ecd8e164edb9ab737a885b7ece2d4c # v0.3.2
+    uses: sferik/duel-ruby/.github/workflows/duel.yml@ac6e812f1ddf3dfd4fedc4fa1356401a0f5e68b8 # v0.5.0
     permissions:
       contents: read
       pull-requests: read
