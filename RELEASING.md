@@ -1,18 +1,18 @@
 # Releasing
 
-Releases run from the Release workflow, which uses [ruby-gem-release](https://github.com/dblock/ruby-gem-release) and RubyGems trusted publishing, so no API key is stored. Nothing in this document, in the workflow or in a passing CI run authorizes a release. Dispatching the workflow, publishing, tagging and changing the trusted publisher each need explicit authorization from the maintainer.
+Releases run from the Release workflow, which uses [ruby-gem-release](https://github.com/dblock/ruby-gem-release) and RubyGems trusted publishing, so no API key is stored. The `ruby-gem-release` gem in the [Gemfile](Gemfile) and the reusable workflow in `release.yml` must be on the same version, so the gem is pinned exactly, and Dependabot updates them together in one pull request. Nothing in this document, in the workflow or in a passing CI run authorizes a release. Dispatching the workflow, publishing, tagging and changing the trusted publisher each need explicit authorization from the maintainer.
 
 ## What a Release Does
 
 The Release workflow, run by hand from `master`, does the following in order.
 
 - Checks the prerequisites: the trusted publisher, push access and the repository rules.
-- Checks that the changelog has pending notes under `## <version> (Next)`.
-- Moves the notes under a dated release heading, and runs the specs and RuboCop with `bundle exec rake`.
+- Moves the pending notes under `## <version> (Next)` to a dated release heading, and stops if there are none.
+- Runs the specs and RuboCop with `bundle exec rake`.
 - Builds the gem, tags `v<version>`, publishes to RubyGems, pushes the release commit and tag, and creates a GitHub Release from the changelog section.
 - Bumps the patch version to the next development version and pushes that commit.
 
-The version lives in `lib/duel/benchmark/version.rb` and the changelog in `CHANGELOG.md`. Keep the `- Your contribution here.` placeholder in the `Next` section, as validation fails without it. A feature changes the minor version, resetting the patch, before the release, and the `Next` heading changes with it.
+The version lives in `lib/duel/benchmark/version.rb` and the changelog in `CHANGELOG.md`. Keep the `- Your contribution here.` placeholder in the `Next` section. A feature changes the minor version, resetting the patch, before the release, and the `Next` heading changes with it.
 
 ## One-Time Setup
 
@@ -29,7 +29,7 @@ The version lives in `lib/duel/benchmark/version.rb` and the changelog in `CHANG
 
 ## Make a Release
 
-Check the setup without releasing with a dry run, which checks the prerequisites and publishes nothing.
+Check the release with a dry run. It checks the prerequisites, then prepares, tests and builds the release, without pushing or publishing anything. A dry run fails if the changelog has no notes to release.
 
 ```sh
 gh workflow run release.yml -f dry-run=true

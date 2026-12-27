@@ -4,6 +4,7 @@ changelog
 Coveralls
 dblock
 Danger
+Dependabot
 gemspec
 Gemfile
 Rakefile
