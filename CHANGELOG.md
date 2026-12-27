@@ -2,6 +2,9 @@
 
 ## 0.1.1 (Next)
 
+- [#24](https://github.com/dblock/duel-benchmark/pull/24): Pin GitHub Actions to commit SHAs, and have Dependabot update ruby-gem-release and its release workflow in one pull request - [@dblock](https://github.com/dblock).
+- [#24](https://github.com/dblock/duel-benchmark/pull/24): Update danger-pr-comment to 0.4.0 - [@dblock](https://github.com/dblock).
+- [#24](https://github.com/dblock/duel-benchmark/pull/24): Upgrade ruby-gem-release to 0.12.0 - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.1.0 (2026/12/14)
